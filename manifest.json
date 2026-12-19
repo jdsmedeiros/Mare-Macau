@@ -1,0 +1,22 @@
+{
+  "name": "Maré Macau",
+  "short_name": "Maré Macau",
+  "description": "Aplicativo de tábua de maré para Macau-RN, Rio Grande do Norte",
+  "start_url": "./index.html?source=pwa",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8f9fa",
+  "theme_color": "#1a73e8",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 192 192%22><text y=%22.9em%22 font-size=%22186%22>🌊</text></svg>",
+      "type": "image/svg+xml",
+      "sizes": "192x192"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22><text y=%22.9em%22 font-size=%22418%22>🌊</text></svg>",
+      "type": "image/svg+1xml",
+      "sizes": "512x512"
+    }
+  ]
+}

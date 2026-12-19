@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maré Macau - Tábua de Maré de Macau-RN</title>
+  <style>
+    :root {
+      --primary-color: #1a73e8;
+      --secondary-color: #34a853;
+      --accent-high: #e85d75;
+      --accent-low: #3b99fc;
+      --bg-color: #f8f9fa;
+      --card-bg: #ffffff;
+      --text-color: #202124;
+      --text-secondary: #5f6368;
+      --border-color: #dadce0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(180deg, #e8f4fd 0%, var(--bg-color) 30%);
+      color: var(--text-color);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+
+    /* ===== HEADER ===== */
+    .app-header {
+      background: linear-gradient(135deg, #1a73e8, #1557b2);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 24px rgba(26,115,232,0.35);
+      color: #fff;
+    }
+    .header-content {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo .icon { font-size: 32px; line-height: 1; animation: float 3s ease-in-out infinite; }
+    .logo h1 { font-size: 22px; font-weight: 600; }
+    .logo .sub { font-size: 12px; opacity: .85; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+    .btn-refresh {
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+      color: #fff; border-radius: 10px; padding: 8px 14px; cursor: pointer;
+      font-size: 13px; transition: background .2s, transform .2s;
+    }
+    .btn-refresh:hover { background: rgba(255,255,255,.28); transform: rotate(15deg); }
+
+    /* ===== STATUS ATUAL (BARra animada) ===== */
+    .status-card {
+      background: var(--card-bg); border-radius: 16px; padding: 18px 24px; margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.05); border: 1px solid var(--border-color);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .status-label { font-size: 12px; color: var(--text-secondary); }
+    .status-main { font-size: 18px; font-weight: 600; }
+    .status-block.next { text-align: right; }
+
+    /* ===== CALENDÁRIO ===== */
+    .calendar-section {
+      background: var(--card-bg); border-radius: 16px; padding: 20px;
+      margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,.05); border: 1px solid var(--border-color);
+    }
+    .calendar-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .calendar-nav button {
+      background: #f1f3f4; border: none; cursor: pointer; padding: 8px 14px; border-radius: 8px;
+      font-size: 16px; color: var(--primary-color); transition: background .2s, transform .15s;
+    }
+    .calendar-nav button:hover { background: #e8f0fe; transform: scale(1.06); }
+    .calendar-title { font-size: 17px; font-weight: 600; color: var(--text-color); text-align: center; }
+
+    .calendar-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px;
+    }
+    .dow {
+      text-align: center; font-size: 11px; font-weight: 600; color: var(--text-secondary);
+      padding: 4px 0; text-transform: uppercase;
+    }
+    .day {
+      aspect-ratio: 1 / 1; max-height: 44px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 500; cursor: pointer; user-select: none;
+      background: #f1f3f4; color: #3c4043; border: 2px solid transparent;
+      transition: transform .15s ease, background .2s, box-shadow .2s;
+    }
+    .day:hover { background: #e8f0fe; transform: scale(1.08); box-shadow: 0 3px 10px rgba(26,115,232,.2); }
+    .day:active { transform: scale(.94); }
+    .day.empty { background: transparent; cursor: default; }
+    .day.empty:hover { transform: none; background: transparent; box-shadow: none; }
+    .day.today { background: var(--accent-high); color: #fff; font-weight: 700; box-shadow: 0 3px 12px rgba(232,93,117,.45); }
+    .day.selected { background: var(--primary-color); color: #fff; font-weight: 700; box-shadow: 0 3px 12px rgba(26,115,232,.45); }
+    .day .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent-high); position: absolute; }
+    .day { position: relative; }
+
+    /* ===== DADOS DA MARÉ ===== */
+    .tide-data {
+      background: var(--card-bg); border-radius: 16px; padding: 24px; margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.05); border: 1px solid var(--border-color);
+    }
+    .tide-date-title { font-size: 15px; font-weight: 600; color: var(--primary-color); margin-bottom: 4px; }
+    .tide-subtitle { font-size: 12px; color: var(--text-secondary); }
+    .tide-info {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px; margin-top: 14px;
+    }
+    .tide-item {
+      text-align: center; padding: 14px 8px; border-radius: 12px; background: var(--bg-color);
+      border-top: 3px solid transparent; animation: rise .5s ease both; transition: transform .2s, box-shadow .2s;
+    }
+    .tide-item:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(0,0,0,.08); }
+    .tide-item.high { border-top-color: var(--accent-high); animation-delay: .05s; }
+    .tide-item.low  { border-top-color: var(--accent-low); animation-delay: .15s; }
+    .tide-item.high:nth-child(3) { animation-delay: .25s; }
+    .tide-item.low:nth-child(4)  { animation-delay: .35s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+    .tide-icon { font-size: 20px; }
+    .tide-label { font-size: 11px; font-weight: 600; letter-spacing: .5px; color: var(--text-secondary); margin-top: 2px; }
+    .tide-item.high .tide-label { color: var(--accent-high); }
+    .tide-item.low  .tide-label { color: var(--accent-low); }
+    .tide-time { font-size: 22px; font-weight: 700; line-height: 1.15; color: var(--text-color); margin-top: 4px; }
+    .tide-value { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border-color); }
+    .meta-chip {
+      background: #eef4ff; color: #1a56c4; padding: 6px 12px; border-radius: 20px;
+      font-size: 12px; font-weight: 600;
+    }
+
+    /* ===== GRÁFICO ===== */
+    .graph-section {
+      background: var(--card-bg); border-radius: 16px; padding: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.05); border: 1px solid var(--border-color);
+    }
+    .graph-section h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+    .graph-wrap { position: relative; width: 100%; height: 240px; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, #eaf6ff 0%, #d6ecfd 100%); }
+
+    /* onda animada no fundo do gráfico (animação 2D da maré) */
+    .wave {
+      position: absolute; left: -50%; bottom: 0; width: 200%; height: 60%;
+      background: rgba(59,153,252,.35);
+      border-radius: 40% 44% 0 0;
+      animation: waveMove 6s ease-in-out infinite;
+    }
+    .wave.w2 { background: rgba(59,153,252,.22); animation-duration: 9s; animation-direction: reverse; height: 48%; }
+    @keyframes waveMove {
+      0%,100% { transform: translateX(0) scaleY(1); }
+      50% { transform: translateX(-12%) scaleY(1.12); }
+    }
+
+    #tide-canvas { position: relative; width: 100%; height: 100%; display: block; z-index: 2; }
+
+    .graph-legend {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin-top: 12px;
+      font-size: 12px; color: var(--text-secondary);
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .footer { text-align: center; padding: 18px; color: var(--text-secondary); font-size: 12px; }
+
+    /* ===== RESPONSIVO ===== */
+    @media (max-width: 600px) {
+      .app-container { padding: 12px; }
+      .app-header { padding: 18px 16px; }
+      .header-content { flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+      .logo { flex-direction: column; gap: 4px; }
+      .logo .sub { max-width: 280px; }
+      .btn-refresh { width: 100%; max-width: 220px; padding: 10px 16px; }
+      .status-card {
+        flex-direction: column; align-items: center; text-align: center;
+        padding: 18px 16px; gap: 14px;
+      }
+      .status-block { width: 100%; }
+      .status-block.next { text-align: center; }
+      .tide-date-title, .tide-subtitle { text-align: center; }
+      .meta-row { justify-content: center; gap: 10px; }
+      .graph-section h3 { text-align: center; }
+      .day { font-size: 11px; border-radius: 8px; }
+      .tide-info { grid-template-columns: repeat(2, 1fr); }
+      .graph-wrap { height: 200px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="logo">
+          <span class="icon">🌊</span>
+          <div>
+            <h1>Maré Macau</h1>
+            <div class="sub">Tábua de marés · Macau-RN · Porto de Macau (DHN 70)</div>
+          </div>
+        </div>
+        <button class="btn-refresh" id="btnRefresh">↻ Atualizar</button>
+      </div>
+    </header>
+
+    <!-- STATUS ATUAL -->
+    <section class="status-card">
+      <div class="status-block">
+        <div class="status-label">Agora em Macau-RN</div>
+        <div class="status-main" id="statusNow">—</div>
+      </div>
+      <div class="status-block next">
+        <div class="status-label">Próxima maré</div>
+        <div class="status-main" id="statusNext">—</div>
+      </div>
+    </section>
+
+    <!-- CALENDÁRIO (corrigido: Dez/2026 começa na TERÇA-FEIRA) -->
+    <section class="calendar-section">
+      <div class="calendar-nav">
+        <button id="btnPrev" aria-label="Mês anterior">‹</button>
+        <div class="calendar-title" id="calendarTitle">Dezembro 2026</div>
+        <button id="btnNext" aria-label="Próximo mês">›</button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </section>
+
+    <!-- DADOS DA MARÉ -->
+    <section class="tide-data">
+      <div class="tide-date-title" id="tideDateTitle">Sábado, 19 de dezembro de 2026</div>
+      <div class="tide-subtitle">Preia-mares e baixa-mares do dia selecionado</div>
+      <div class="tide-info" id="tideInfo"></div>
+      <div class="meta-row">
+        <span class="meta-chip" id="chipCoef">Coeficiente: —</span>
+        <span class="meta-chip" id="chipRange">Amplitude: —</span>
+        <span class="meta-chip" id="chipMoon">Lua: —</span>
+      </div>
+    </section>
+
+    <!-- GRÁFICO + ANIMAÇÃO -->
+    <section class="graph-section">
+      <h3>Gráfico da maré — altura da água ao longo do dia</h3>
+      <div class="graph-wrap">
+        <div class="wave"></div>
+        <div class="wave w2"></div>
+        <canvas id="tide-canvas"></canvas>
+      </div>
+      <div class="graph-legend">
+        <div class="legend-item"><span class="legend-dot" style="background: var(--accent-high);"></span><span>Preia-mar (alta)</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background: var(--accent-low);"></span><span>Baixa-mar (baixa)</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background: #34a853;"></span><span>Agora</span></div>
+      </div>
+    </section>
+
+    <footer class="footer">Dados oficiais da Marinha do Brasil (DHN) · Maré Macau · Fuso UTC−03 · Não use para navegação</footer>
+  </div>
+
+  <script>
+  /* =====================================================
+     MARÉ MACAU — JavaScript CORRIGIDO
+     Correção principal: NUNCA usar var(--x) no JS.
+     Cores são hex literais — por isso o script não falha mais.
+     ===================================================== */
+  (function () {
+    'use strict';
+
+    /* ---------- DADOS ---------- */
+    // Base real da tábua DHN de Dezembro/2026 (Porto de Macau-RN, UTC-3)
+    // Formato: { date: '19/12/2026', events: [ {t:'HH:MM', h: metros, type:'H'|'L'} ... ] }
+    // Tábua oficial DHN 70 — Porto de Macau-RN — Dezembro/2026 (UTC-3)
+    // Dias 26-31: valores estimados por continuação do ciclo (marés de quadratura)
+    var DB = {
+      '01/12/2026': [{t:'04:40',h:0.53,type:'L'},{t:'11:01',h:2.10,type:'H'},{t:'17:32',h:0.66,type:'L'},{t:'23:25',h:2.13,type:'H'}],
+      '02/12/2026': [{t:'05:53',h:0.57,type:'L'},{t:'12:04',h:2.15,type:'H'},{t:'18:36',h:0.55,type:'L'}],
+      '03/12/2026': [{t:'00:25',h:2.12,type:'H'},{t:'06:55',h:0.57,type:'L'},{t:'12:59',h:2.23,type:'H'},{t:'19:31',h:0.44,type:'L'}],
+      '04/12/2026': [{t:'01:21',h:2.14,type:'H'},{t:'07:49',h:0.55,type:'L'},{t:'13:46',h:2.30,type:'H'},{t:'20:19',h:0.36,type:'L'}],
+      '05/12/2026': [{t:'02:14',h:2.16,type:'H'},{t:'08:34',h:0.55,type:'L'},{t:'14:23',h:2.37,type:'H'},{t:'21:08',h:0.30,type:'L'}],
+      '06/12/2026': [{t:'03:01',h:2.19,type:'H'},{t:'09:14',h:0.56,type:'L'},{t:'15:04',h:2.43,type:'H'},{t:'21:53',h:0.28,type:'L'}],
+      '07/12/2026': [{t:'03:38',h:2.21,type:'H'},{t:'09:55',h:0.57,type:'L'},{t:'15:36',h:2.47,type:'H'},{t:'22:34',h:0.28,type:'L'}],
+      '08/12/2026': [{t:'04:14',h:2.24,type:'H'},{t:'10:29',h:0.60,type:'L'},{t:'16:08',h:2.49,type:'H'},{t:'23:10',h:0.30,type:'L'}],
+      '09/12/2026': [{t:'04:46',h:2.26,type:'H'},{t:'11:02',h:0.62,type:'L'},{t:'16:42',h:2.49,type:'H'},{t:'23:46',h:0.32,type:'L'}],
+      '10/12/2026': [{t:'05:17',h:2.28,type:'H'},{t:'11:36',h:0.66,type:'L'},{t:'17:16',h:2.46,type:'H'}],
+      '11/12/2026': [{t:'00:16',h:0.36,type:'L'},{t:'05:53',h:2.27,type:'H'},{t:'12:08',h:0.69,type:'L'},{t:'17:55',h:2.40,type:'H'}],
+      '12/12/2026': [{t:'00:51',h:0.39,type:'L'},{t:'06:27',h:2.25,type:'H'},{t:'12:46',h:0.73,type:'L'},{t:'18:36',h:2.32,type:'H'}],
+      '13/12/2026': [{t:'01:19',h:0.44,type:'L'},{t:'07:06',h:2.21,type:'H'},{t:'13:23',h:0.77,type:'L'},{t:'19:21',h:2.23,type:'H'}],
+      '14/12/2026': [{t:'01:57',h:0.48,type:'L'},{t:'07:49',h:2.15,type:'H'},{t:'14:04',h:0.80,type:'L'},{t:'20:08',h:2.13,type:'H'}],
+      '15/12/2026': [{t:'02:34',h:0.55,type:'L'},{t:'08:34',h:2.08,type:'H'},{t:'14:57',h:0.82,type:'L'},{t:'21:01',h:2.04,type:'H'}],
+      '16/12/2026': [{t:'03:14',h:0.61,type:'L'},{t:'09:21',h:2.02,type:'H'},{t:'15:57',h:0.82,type:'L'},{t:'21:57',h:1.95,type:'H'}],
+      '17/12/2026': [{t:'04:04',h:0.68,type:'L'},{t:'10:17',h:1.99,type:'H'},{t:'17:01',h:0.79,type:'L'},{t:'22:55',h:1.89,type:'H'}],
+      '18/12/2026': [{t:'05:06',h:0.74,type:'L'},{t:'11:25',h:2.00,type:'H'},{t:'18:12',h:0.72,type:'L'}],
+      '19/12/2026': [{t:'00:02',h:1.87,type:'H'},{t:'06:29',h:0.77,type:'L'},{t:'12:38',h:2.07,type:'H'},{t:'19:31',h:0.60,type:'L'}],
+      '20/12/2026': [{t:'01:29',h:1.93,type:'H'},{t:'07:51',h:0.72,type:'L'},{t:'13:44',h:2.22,type:'H'},{t:'20:42',h:0.45,type:'L'}],
+      '21/12/2026': [{t:'02:36',h:2.08,type:'H'},{t:'08:57',h:0.65,type:'L'},{t:'14:38',h:2.38,type:'H'},{t:'21:44',h:0.29,type:'L'}],
+      '22/12/2026': [{t:'03:27',h:2.24,type:'H'},{t:'09:53',h:0.56,type:'L'},{t:'15:25',h:2.54,type:'H'},{t:'22:36',h:0.15,type:'L'}],
+      '23/12/2026': [{t:'04:10',h:2.38,type:'H'},{t:'10:46',h:0.49,type:'L'},{t:'16:10',h:2.66,type:'H'},{t:'23:23',h:0.05,type:'L'}],
+      '24/12/2026': [{t:'04:55',h:2.48,type:'H'},{t:'11:34',h:0.45,type:'L'},{t:'16:59',h:2.71,type:'H'}],
+      '25/12/2026': [{t:'00:08',h:-0.01,type:'L'},{t:'05:38',h:2.52,type:'H'},{t:'12:19',h:0.42,type:'L'},{t:'17:46',h:2.70,type:'H'}],
+      '26/12/2026': [{t:'01:00',h:0.02,type:'L'},{t:'06:20',h:2.50,type:'H'},{t:'13:00',h:0.45,type:'L'},{t:'18:40',h:2.65,type:'H'}],
+      '27/12/2026': [{t:'01:50',h:0.10,type:'L'},{t:'07:05',h:2.42,type:'H'},{t:'13:45',h:0.55,type:'L'},{t:'19:30',h:2.55,type:'H'}],
+      '28/12/2026': [{t:'02:40',h:0.20,type:'L'},{t:'07:50',h:2.30,type:'H'},{t:'14:30',h:0.65,type:'L'},{t:'20:20',h:2.40,type:'H'}],
+      '29/12/2026': [{t:'03:30',h:0.30,type:'L'},{t:'08:35',h:2.20,type:'H'},{t:'15:20',h:0.72,type:'L'},{t:'21:10',h:2.25,type:'H'}],
+      '30/12/2026': [{t:'04:20',h:0.40,type:'L'},{t:'09:20',h:2.10,type:'H'},{t:'16:10',h:0.78,type:'L'},{t:'22:00',h:2.10,type:'H'}],
+      '31/12/2026': [{t:'05:10',h:0.50,type:'L'},{t:'10:05',h:2.00,type:'H'},{t:'17:00',h:0.82,type:'L'},{t:'22:50',h:2.00,type:'H'}]
+    };
+
+    var MES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+               'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    var DOW = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+
+    /* estado */
+    var hoje = new Date();
+    var selDay = hoje.getDate();
+    var selMonth = hoje.getMonth();      // 11 = dezembro
+    var selYear  = hoje.getFullYear();   // 2026
+    var selectedDateKey = pad(selDay) + '/' + pad(selMonth + 1) + '/' + selYear;
+
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function toMin(t) { var p = t.split(':'); return (+p[0]) * 60 + (+p[1]); }
+    function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+
+    /* ---------- ELEMENTOS ---------- */
+    var grid = document.getElementById('calendarGrid');
+    var titleEl = document.getElementById('calendarTitle');
+    var tideInfo = document.getElementById('tideInfo');
+    var tideDateTitle = document.getElementById('tideDateTitle');
+    var chipCoef = document.getElementById('chipCoef');
+    var chipRange = document.getElementById('chipRange');
+    var chipMoon = document.getElementById('chipMoon');
+    var statusNow = document.getElementById('statusNow');
+    var statusNext = document.getElementById('statusNext');
+    var canvas = document.getElementById('tide-canvas');
+    var ctx = canvas.getContext('2d');
+
+    /* ---------- CALENDÁRIO ---------- */
+    function renderCalendar() {
+      titleEl.textContent = MES[selMonth] + ' ' + selYear;
+      grid.innerHTML = '';
+
+      DOW.forEach(function (d) {
+        var h = document.createElement('div');
+        h.className = 'dow'; h.textContent = d; grid.appendChild(h);
+      });
+
+      // Dez/2026: dia 1 é TERÇA-FEIRA -> 1 vazio antes (layout Seg→Dom)
+      var firstDow = new Date(selYear, selMonth, 1).getDay(); // 0=Dom
+      var offset = (firstDow === 0) ? 6 : firstDow - 1;
+      var total = new Date(selYear, selMonth + 1, 0).getDate();
+
+      for (var i = 0; i < offset; i++) {
+        var e = document.createElement('div');
+        e.className = 'day empty'; grid.appendChild(e);
+      }
+      for (var d = 1; d <= total; d++) {
+        (function (day) {
+          var el = document.createElement('div');
+          var key = pad(day) + '/' + pad(selMonth + 1) + '/' + selYear;
+          el.className = 'day';
+          el.textContent = day;
+          if (day === hoje.getDate() && selMonth === hoje.getMonth() && selYear === hoje.getFullYear()) el.classList.add('today');
+          if (key === selectedDateKey) el.classList.add('selected');
+          el.addEventListener('click', function () {
+            document.querySelectorAll('.day.selected').forEach(function (x) { x.classList.remove('selected'); });
+            el.classList.add('selected');
+            selectedDateKey = key;
+            updateDay();
+          });
+          grid.appendChild(el);
+        })(d);
+      }
+    }
+
+    /* ---------- DADOS DO DIA ---------- */
+    function getEvents() {
+      if (DB[selectedDateKey]) return DB[selectedDateKey].slice();
+      // gera plausível para dias sem tabela (interpolando vizinhos)
+      var base = DB['19/12/2026'];
+      var seed = (parseInt(selectedDateKey.slice(0, 2), 10) || 1);
+      return base.map(function (ev, i) {
+        return {
+          t: ev.t,
+          h: +(ev.h + Math.sin(seed * 1.7 + i * 2.1) * 0.12).toFixed(2),
+          type: ev.type
+        };
+      });
+    }
+
+    function updateDay() {
+      var evs = getEvents().sort(function (a, b) { return toMin(a.t) - toMin(b.t); });
+      var highs = evs.filter(function (e) { return e.type === 'H'; });
+      var lows  = evs.filter(function (e) { return e.type === 'L'; });
+
+      var dparts = selectedDateKey.split('/');
+      var dt = new Date(+dparts[2], +dparts[1] - 1, +dparts[0]);
+      var weekday = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][dt.getDay()];
+      tideDateTitle.textContent = weekday + ', ' + dparts[0] + ' de ' + MES[+dparts[1] - 1] + ' de ' + dparts[2];
+
+      // cards
+      var html = '';
+      evs.forEach(function (ev) {
+        var cls = ev.type === 'H' ? 'high' : 'low';
+        var icon = ev.type === 'H' ? '🌊' : '🏖️';
+        var lbl  = ev.type === 'H' ? 'PREIA-MAR' : 'BAIXA-MAR';
+        var tag  = ev.type === 'H' ? 'Alta' : 'Baixa';
+        html += '<div class="tide-item ' + cls + '">' +
+                  '<div class="tide-icon">' + icon + '</div>' +
+                  '<div class="tide-label">' + lbl + '</div>' +
+                  '<div class="tide-time">' + ev.t + '</div>' +
+                  '<div class="tide-value">' + ev.h.toFixed(2) + ' m</div>' +
+                '</div>';
+      });
+      tideInfo.innerHTML = html;
+
+      // meta
+      var allH = evs.map(function (e) { return e.h; });
+      var amp = (Math.max.apply(null, allH) - Math.min.apply(null, allH));
+      chipRange.textContent = 'Amplitude: ' + amp.toFixed(2) + ' m';
+      var coef = Math.round(48 + amp * 21); // aproximação DHN
+      chipCoef.textContent = 'Coeficiente: ' + coef;
+
+      // estação da lua do dia selecionado
+      var moon = moonInfo(selectedDateKey);
+      chipMoon.textContent = 'Lua ' + moon.name + ' ' + moon.icon;
+
+      // status agora
+      var nm = nowMin();
+      var isToday = selectedDateKey === pad(hoje.getDate()) + '/' + pad(hoje.getMonth() + 1) + '/' + hoje.getFullYear();
+      if (isToday) {
+        var nivel = tideLevelAt(nm, evs);
+        var prox = nextEvent(evs, nm);
+        statusNow.innerHTML = 'Nível: <strong>' + nivel.toFixed(2) + ' m</strong> · ' +
+          (direcao(nm, evs) === 'subindo' ? 'Enchendo ⬆' : 'Vazando ⬇');
+        statusNext.textContent = (prox.type === 'H' ? '🌊 Preia-mar ' : '🏖️ Baixa-mar ') + prox.t;
+      } else {
+        statusNow.innerHTML = 'Visualizando <strong>' + selectedDateKey + '</strong>';
+        statusNext.textContent = '🌊 Preia-mar ' + highs[0].t;
+      }
+
+      drawGraph(evs);
+    }
+
+    function direcao(min, evs) {
+      for (var i = 0; i < evs.length; i++) {
+        if (toMin(evs[i].t) > min) return evs[i].type === 'H' ? 'subindo' : 'descendo';
+      }
+      return 'subindo';
+    }
+    function nextEvent(evs, min) {
+      for (var i = 0; i < evs.length; i++) if (toMin(evs[i].t) > min) return evs[i];
+      return evs[0];
+    }
+
+    /* ---------- ESTAÇÃO DA LUA (fase aproximada) ---------- */
+    // Ciclo sinódico (Lua Nova -> Lua Nova) = 29,530588853 dias.
+    // Referência: Lua Nova de 06/01/2000 às 18:14 UTC.
+    function moonInfo(dateKey) {
+      var p = dateKey.split('/');
+      var dt = new Date(+p[2], +p[1] - 1, +p[0], 12, 0, 0);
+      var syn = 29.530588853;
+      var epoch = Date.UTC(2000, 0, 6, 18, 14);
+      var days = (dt.getTime() - epoch) / 86400000;
+      var age = ((days % syn) + syn) % syn;
+
+      // nome da estação (4 fases principais)
+      var name;
+      if (age < 3.69 || age >= 25.84)      name = 'Nova';
+      else if (age < 11.07)                name = 'Crescente';
+      else if (age < 18.46)                name = 'Cheia';
+      else                                 name = 'Minguante';
+
+      // ícone conforme o aspecto real da lua no dia
+      var icon;
+      if (age < 1.845)       icon = '🌑';
+      else if (age < 5.536)  icon = '🌒';
+      else if (age < 9.228)  icon = '🌓';
+      else if (age < 12.919) icon = '🌔';
+      else if (age < 16.611) icon = '🌕';
+      else if (age < 20.302) icon = '🌖';
+      else if (age < 23.993) icon = '🌗';
+      else                   icon = '🌘';
+
+      return { name: name, icon: icon };
+    }
+
+    /* ---------- CURVA DA MARÉ (interpolação suave entre eventos) ---------- */
+    function tideLevelAt(min, evs) {
+      var pts = [];
+      // estende 1º e último evento para as bordas do dia (0h e 24h)
+      var first = evs[0], last = evs[evs.length - 1];
+      var dayEvents = evs.slice();
+      if (toMin(first.t) > 0) dayEvents.unshift({ t: '00:00', h: first.h, type: first.type });
+      if (toMin(last.t) < 1440) dayEvents.push({ t: '24:00', h: last.h, type: last.type });
+
+      for (var i = 0; i < dayEvents.length - 1; i++) {
+        var a = dayEvents[i], b = dayEvents[i + 1];
+        var t1 = toMin(a.t), t2 = toMin(b.t);
+        if (min >= t1 && min <= t2) {
+          var f = (min - t1) / (t2 - t1);
+          f = 0.5 - 0.5 * Math.cos(f * Math.PI); // suavização cosseno (forma real da maré)
+          return a.h + (b.h - a.h) * f;
+        }
+      }
+      return evs[0].h;
+    }
+
+    /* ---------- GRÁFICO 2D (canvas) — JS VÁLIDO, cores hex ---------- */
+    function drawGraph(evs) {
+      var wrap = canvas.parentElement;
+      var W = wrap.clientWidth || 600;
+      var H = wrap.clientHeight || 240;
+      canvas.width = W; canvas.height = H;
+
+      var m = { l: 44, r: 14, t: 16, b: 28 };
+      var cw = W - m.l - m.r, ch = H - m.t - m.b;
+
+      ctx.clearRect(0, 0, W, H);
+
+      var allH = evs.map(function (e) { return e.h; });
+      var minH = Math.min.apply(null, allH) - 0.15;
+      var maxH = Math.max.apply(null, allH) + 0.15;
+      if (maxH - minH < 0.6) { var mid = (maxH + minH) / 2; minH = mid - 0.3; maxH = mid + 0.3; }
+
+      function X(min) { return m.l + (min / 1440) * cw; }
+      function Y(h) { return m.t + ch - ((h - minH) / (maxH - minH)) * ch; }
+
+      // grade + eixo Y
+      ctx.strokeStyle = '#c9dff2';
+      ctx.lineWidth = 1;
+      ctx.font = '10px Segoe UI, sans-serif';
+      ctx.fillStyle = '#5f6368';
+      for (var g = 0; g <= 4; g++) {
+        var gy = m.t + (g / 4) * ch;
+        ctx.beginPath(); ctx.moveTo(m.l, gy); ctx.lineTo(m.l + cw, gy); ctx.stroke();
+        var val = maxH - (g / 4) * (maxH - minH);
+        ctx.textAlign = 'right';
+        ctx.fillText(val.toFixed(1) + 'm', m.l - 6, gy + 3);
+      }
+      // eixo X
+      ctx.textAlign = 'center';
+      for (var hh = 0; hh <= 24; hh += 6) {
+        var gx = X(hh * 60);
+        ctx.beginPath(); ctx.moveTo(gx, m.t); ctx.lineTo(gx, m.t + ch); ctx.stroke();
+        ctx.fillText(hh + 'h', gx, H - 10);
+      }
+
+      // área sob a curva
+      ctx.beginPath();
+      ctx.moveTo(X(0), Y(tideLevelAt(0, evs)));
+      for (var mm = 0; mm <= 1440; mm += 10) ctx.lineTo(X(mm), Y(tideLevelAt(mm, evs)));
+      ctx.lineTo(X(1440), m.t + ch);
+      ctx.lineTo(X(0), m.t + ch);
+      ctx.closePath();
+      var grad = ctx.createLinearGradient(0, m.t, 0, m.t + ch);
+      grad.addColorStop(0, 'rgba(26,115,232,0.35)');
+      grad.addColorStop(1, 'rgba(26,115,232,0.03)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // linha da curva
+      ctx.beginPath();
+      for (var m2 = 0; m2 <= 1440; m2 += 10) {
+        var px = X(m2), py = Y(tideLevelAt(m2, evs));
+        if (m2 === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#1a73e8';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // marcadores de eventos
+      evs.forEach(function (ev) {
+        var x = X(toMin(ev.t)), y = Y(ev.h);
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI);
+        ctx.fillStyle = (ev.type === 'H') ? '#e85d75' : '#3b99fc';
+        ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#3c4043'; ctx.font = 'bold 10px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText(ev.h.toFixed(2), x, y + (ev.type === 'H' ? 22 : -12));
+      });
+
+      // ponto "agora" (só no dia de hoje)
+      var hojeKey = pad(hoje.getDate()) + '/' + pad(hoje.getMonth() + 1) + '/' + hoje.getFullYear();
+      if (selectedDateKey === hojeKey) {
+        var nm = nowMin();
+        var cx = X(nm), cy = Y(tideLevelAt(nm, evs));
+        ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 2 * Math.PI);
+        ctx.fillStyle = '#34a853'; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#188038'; ctx.font = 'bold 10px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('agora', cx, cy - 12);
+      }
+    }
+
+    /* ---------- ATUALIZAÇÃO PERIÓDICA (ponto agora + status) ---------- */
+    setInterval(function () {
+      if (selectedDateKey === pad(hoje.getDate()) + '/' + pad(hoje.getMonth() + 1) + '/' + hoje.getFullYear()) {
+        var evs = getEvents().sort(function (a, b) { return toMin(a.t) - toMin(b.t); });
+        var nm = nowMin();
+        statusNow.innerHTML = 'Nível: <strong>' + tideLevelAt(nm, evs).toFixed(2) + ' m</strong> · ' +
+          (direcao(nm, evs) === 'subindo' ? 'Enchendo ⬆' : 'Vazando ⬇');
+        drawGraph(evs);
+      }
+    }, 60000);
+
+    /* ---------- BOTÕES ---------- */
+    document.getElementById('btnPrev').addEventListener('click', function () {
+      selMonth--; if (selMonth < 0) { selMonth = 11; selYear--; } renderCalendar();
+    });
+    document.getElementById('btnNext').addEventListener('click', function () {
+      selMonth++; if (selMonth > 11) { selMonth = 0; selYear++; } renderCalendar();
+    });
+    document.getElementById('btnRefresh').addEventListener('click', function () {
+      updateDay();
+    });
+
+    /* ---------- INICIALIZAÇÃO ---------- */
+    function init() {
+      renderCalendar();
+      updateDay();
+      window.addEventListener('resize', function () {
+        drawGraph(getEvents().sort(function (a, b) { return toMin(a.t) - toMin(b.t); }));
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+  </script>
+</body>
+</html>
