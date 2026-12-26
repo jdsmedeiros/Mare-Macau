@@ -1,15 +1,15 @@
 /* Service Worker — Marés de Macau (PWA) */
-const CACHE = 'mares-de-macau-v2';
+const CACHE = 'mares-de-macau-v3';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png',
-  './icons/favicon-32.png'
+  './icons/icon-192.png?v=2',
+  './icons/icon-512.png?v=2',
+  './icons/icon-maskable-512.png?v=2',
+  './icons/apple-touch-icon.png?v=2',
+  './icons/favicon-32.png?v=2'
 ];
 
 self.addEventListener('install', (event) => {
