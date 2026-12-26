@@ -1,5 +1,5 @@
-/* Service Worker — Maré Macau (PWA) */
-const CACHE = 'mare-macau-v1';
+/* Service Worker — Marés de Macau (PWA) */
+const CACHE = 'mares-de-macau-v2';
 
 const ASSETS = [
   './',

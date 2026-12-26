@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Maré Macau - Tábua de Maré de Macau-RN",
-  "short_name": "Maré Macau",
-  "description": "Tábua de maré de Macau-RN: preia-mares, baixa-mares, horários, alturas, gráfico e calendário.",
+  "name": "Marés de Macau - Tábua de Marés de Macau-RN",
+  "short_name": "Marés de Macau",
+  "description": "Marés de Macau: tábua de marés de Macau-RN com marés altas, marés baixas, horários, alturas, gráfico e calendário.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "./",

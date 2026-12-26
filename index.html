@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Maré Macau - Tábua de Maré de Macau-RN</title>
-  <meta name="description" content="Tábua de maré de Macau-RN: preia-mares, baixa-mares, horários, alturas, gráfico e calendário.">
+  <title>Marés de Macau - Tábua de Marés de Macau-RN</title>
+  <meta name="description" content="Marés de Macau: tábua de marés de Macau-RN com marés altas, marés baixas, horários, alturas, gráfico e calendário.">
   <meta name="theme-color" content="#1a73e8">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -13,7 +13,21 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Maré Macau">
+  <meta name="apple-mobile-web-app-title" content="Marés de Macau">
+  <script>
+    /* Captura antecipada do convite de instalação (PWA) */
+    window.__pwaInstallPrompt = null;
+    window.__pwaInstalled = false;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__pwaInstallPrompt = e;
+      window.dispatchEvent(new CustomEvent('pwa-install-available'));
+    });
+    window.addEventListener('appinstalled', function () {
+      window.__pwaInstalled = true;
+      window.dispatchEvent(new CustomEvent('pwa-installed'));
+    });
+  </script>
   <style>
     :root {
       --primary-color: #1a73e8;
@@ -176,6 +190,54 @@
     .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
     .footer { text-align: center; padding: 18px; color: var(--text-secondary); font-size: 12px; }
+    .footer-credit { margin-top: 6px; color: var(--text-secondary); }
+    .footer-credit strong { color: var(--primary-color); font-weight: 600; }
+
+    /* ===== POPUP DE INSTALAÇÃO (PWA) ===== */
+    .install-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px; background: rgba(15, 23, 42, .52);
+      -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+      animation: installFade .22s ease both;
+    }
+    .install-overlay[hidden] { display: none !important; }
+    .install-box {
+      position: relative; width: 100%; max-width: 360px;
+      background: var(--card-bg); border-radius: 22px; padding: 26px 20px 20px;
+      text-align: center; box-shadow: 0 22px 60px rgba(0, 0, 0, .35);
+      animation: installPop .3s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .install-close {
+      position: absolute; top: 10px; right: 10px; width: 32px; height: 32px;
+      border: 0; border-radius: 50%; background: #f1f3f4; color: #5f6368;
+      font-size: 14px; line-height: 1; cursor: pointer; transition: background .2s, transform .12s;
+    }
+    .install-close:hover { background: #e8eaed; }
+    .install-close:active { transform: scale(.9); }
+    .install-icon {
+      width: 74px; height: 74px; border-radius: 18px; display: block; margin: 0 auto 12px;
+      box-shadow: 0 8px 22px rgba(26, 115, 232, .32);
+    }
+    .install-title { font-size: 19px; font-weight: 700; color: var(--text-color); margin-bottom: 6px; }
+    .install-text { font-size: 13px; line-height: 1.5; color: var(--text-secondary); margin-bottom: 18px; }
+    .install-text strong { color: var(--text-color); }
+    .install-actions { display: flex; flex-direction: column; gap: 8px; }
+    .install-btn {
+      width: 100%; border: 0; border-radius: 12px; padding: 13px 16px;
+      font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: background .2s, transform .12s, box-shadow .2s;
+    }
+    .install-btn:active { transform: scale(.98); }
+    .install-btn.primary { background: var(--primary-color); color: #fff; box-shadow: 0 8px 20px rgba(26, 115, 232, .35); }
+    .install-btn.primary:hover { background: #1557b2; }
+    .install-btn.ghost { background: #f1f3f4; color: #3c4043; }
+    .install-btn.ghost:hover { background: #e8eaed; }
+    @keyframes installFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes installPop {
+      from { opacity: 0; transform: translateY(16px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     /* ===== RESPONSIVO ===== */
     @media (max-width: 600px) {
@@ -197,6 +259,11 @@
       .day { font-size: 11px; border-radius: 8px; }
       .tide-info { grid-template-columns: repeat(2, 1fr); }
       .graph-wrap { height: 200px; }
+      .install-overlay {
+        align-items: flex-end;
+        padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      }
+      .install-box { max-width: 440px; border-radius: 24px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -216,7 +283,7 @@
         <div class="logo">
           <span class="icon">🌊</span>
           <div>
-            <h1>Maré Macau</h1>
+            <h1>Marés de Macau</h1>
             <div class="sub">Tábua de marés · Macau-RN · Porto de Macau (DHN 70)</div>
           </div>
         </div>
@@ -249,7 +316,7 @@
     <!-- DADOS DA MARÉ -->
     <section class="tide-data">
       <div class="tide-date-title" id="tideDateTitle">Sábado, 19 de dezembro de 2026</div>
-      <div class="tide-subtitle">Preia-mares e baixa-mares do dia selecionado</div>
+      <div class="tide-subtitle">Marés altas e marés baixas do dia selecionado</div>
       <div class="tide-info" id="tideInfo"></div>
       <div class="meta-row">
         <span class="meta-chip" id="chipCoef">Coeficiente: —</span>
@@ -267,18 +334,35 @@
         <canvas id="tide-canvas"></canvas>
       </div>
       <div class="graph-legend">
-        <div class="legend-item"><span class="legend-dot" style="background: var(--accent-high);"></span><span>Preia-mar (alta)</span></div>
-        <div class="legend-item"><span class="legend-dot" style="background: var(--accent-low);"></span><span>Baixa-mar (baixa)</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background: var(--accent-high);"></span><span>Maré alta</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background: var(--accent-low);"></span><span>Maré baixa</span></div>
         <div class="legend-item"><span class="legend-dot" style="background: #34a853;"></span><span>Agora</span></div>
       </div>
     </section>
 
-    <footer class="footer">Dados oficiais da Marinha do Brasil (DHN) · Maré Macau · Fuso UTC−03 · Não use para navegação</footer>
+    <footer class="footer">
+      <div>Dados oficiais da Marinha do Brasil (DHN) · Marés de Macau · Fuso UTC−03 · Não use para navegação</div>
+      <div class="footer-credit">Criado por <strong>Jadson Medeiros</strong></div>
+    </footer>
+  </div>
+
+  <!-- POPUP DE INSTALAÇÃO (PWA) -->
+  <div class="install-overlay" id="installPopup" role="dialog" aria-modal="true" aria-labelledby="installTitle" hidden>
+    <div class="install-box">
+      <button class="install-close" id="installClose" type="button" aria-label="Fechar">✕</button>
+      <img class="install-icon" src="icons/icon-192.png" alt="Ícone do app Marés de Macau" width="74" height="74">
+      <div class="install-title" id="installTitle">Instalar o app no celular?</div>
+      <p class="install-text" id="installText">Tenha o <strong>Marés de Macau</strong> sempre à mão, com acesso rápido e funcionamento offline.</p>
+      <div class="install-actions">
+        <button class="install-btn primary" id="installConfirm" type="button">Instalar agora</button>
+        <button class="install-btn ghost" id="installDismiss" type="button">Agora não</button>
+      </div>
+    </div>
   </div>
 
   <script>
   /* =====================================================
-     MARÉ MACAU — JavaScript CORRIGIDO
+     MARÉS DE MACAU — JavaScript CORRIGIDO
      Correção principal: NUNCA usar var(--x) no JS.
      Cores são hex literais — por isso o script não falha mais.
      ===================================================== */
@@ -420,7 +504,7 @@
       evs.forEach(function (ev) {
         var cls = ev.type === 'H' ? 'high' : 'low';
         var icon = ev.type === 'H' ? '🌊' : '🏖️';
-        var lbl  = ev.type === 'H' ? 'PREIA-MAR' : 'BAIXA-MAR';
+        var lbl  = ev.type === 'H' ? 'MARÉ ALTA' : 'MARÉ BAIXA';
         var tag  = ev.type === 'H' ? 'Alta' : 'Baixa';
         html += '<div class="tide-item ' + cls + '">' +
                   '<div class="tide-icon">' + icon + '</div>' +
@@ -450,10 +534,10 @@
         var prox = nextEvent(evs, nm);
         statusNow.innerHTML = 'Nível: <strong>' + nivel.toFixed(2) + ' m</strong> · ' +
           (direcao(nm, evs) === 'subindo' ? 'Enchendo ⬆' : 'Vazando ⬇');
-        statusNext.textContent = (prox.type === 'H' ? '🌊 Preia-mar ' : '🏖️ Baixa-mar ') + prox.t;
+        statusNext.textContent = (prox.type === 'H' ? '🌊 Maré alta ' : '🏖️ Maré baixa ') + prox.t;
       } else {
         statusNow.innerHTML = 'Visualizando <strong>' + selectedDateKey + '</strong>';
-        statusNext.textContent = '🌊 Preia-mar ' + highs[0].t;
+        statusNext.textContent = '🌊 Maré alta ' + highs[0].t;
       }
 
       drawGraph(evs);
@@ -648,6 +732,129 @@
       init();
     }
   })();
+  </script>
+
+  <script>
+    /* Popup perguntando se quer instalar o app no celular (quando ainda não instalado) */
+    (function () {
+      'use strict';
+      var overlay = document.getElementById('installPopup');
+      if (!overlay) return;
+
+      var titleEl = document.getElementById('installTitle');
+      var textEl = document.getElementById('installText');
+      var btnInstall = document.getElementById('installConfirm');
+      var btnDismiss = document.getElementById('installDismiss');
+      var btnClose = document.getElementById('installClose');
+
+      var SNOOZE_KEY = 'maresDeMacauInstallSnooze';
+      var SNOOZE_MS = 7 * 24 * 60 * 60 * 1000; // após "Agora não", só pergunta de novo em 7 dias
+      var deferredPrompt = window.__pwaInstallPrompt || null;
+      var isIosMode = false;
+
+      function isStandalone() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+               window.navigator.standalone === true ||
+               (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) ||
+               (window.matchMedia && window.matchMedia('(display-mode: minimal-ui)').matches);
+      }
+      function isIos() {
+        return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      }
+      function isMobile() {
+        return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      }
+      function snoozed() {
+        try {
+          var until = parseInt(localStorage.getItem(SNOOZE_KEY), 10);
+          return !!until && Date.now() < until;
+        } catch (e) { return false; }
+      }
+      function snooze() {
+        try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_MS)); } catch (e) {}
+      }
+      function canShow() {
+        return !isStandalone() && !window.__pwaInstalled && !snoozed();
+      }
+      function hide() { overlay.hidden = true; }
+      function show() {
+        if (!canShow()) return;
+        overlay.hidden = false;
+      }
+      function closeWithSnooze() {
+        snooze();
+        hide();
+      }
+
+      // Android/Chrome: usa o convite nativo de instalação (beforeinstallprompt)
+      function refreshPrompt() {
+        if (window.__pwaInstallPrompt) deferredPrompt = window.__pwaInstallPrompt;
+        if (deferredPrompt && isMobile() && canShow()) {
+          isIosMode = false;
+          setTimeout(show, 1200);
+        }
+      }
+
+      // iPhone/iPad (Safari não tem beforeinstallprompt): mostra instruções
+      function iosFallback() {
+        if (!isIos() || !isMobile() || !canShow()) return;
+        if (deferredPrompt) return;
+        var ua = navigator.userAgent;
+        // Em navegadores embutidos (Instagram, Facebook etc.) não dá para adicionar
+        if (!/Safari/i.test(ua) || /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//i.test(ua)) return;
+        setTimeout(function () {
+          if (deferredPrompt || !canShow()) return;
+          isIosMode = true;
+          titleEl.textContent = 'Instalar o app no celular?';
+          textEl.innerHTML = 'No iPhone/iPad: toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>.';
+          btnInstall.textContent = 'Entendi';
+          btnDismiss.hidden = true;
+          show();
+        }, 2200);
+      }
+
+      btnInstall.addEventListener('click', function () {
+        if (isIosMode) {
+          closeWithSnooze();
+          return;
+        }
+        var promptEvent = deferredPrompt || window.__pwaInstallPrompt;
+        hide();
+        if (!promptEvent) return;
+        try {
+          promptEvent.prompt();
+          promptEvent.userChoice.then(function (choice) {
+            if (choice && choice.outcome === 'accepted') {
+              window.__pwaInstallPrompt = null;
+              deferredPrompt = null;
+            } else {
+              snooze();
+            }
+          }).catch(function () {});
+        } catch (e) {}
+      });
+
+      btnDismiss.addEventListener('click', closeWithSnooze);
+      btnClose.addEventListener('click', closeWithSnooze);
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) closeWithSnooze();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !overlay.hidden) closeWithSnooze();
+      });
+
+      window.addEventListener('pwa-install-available', refreshPrompt);
+      window.addEventListener('beforeinstallprompt', function (e) {
+        deferredPrompt = e;
+        refreshPrompt();
+      });
+      window.addEventListener('appinstalled', hide);
+      window.addEventListener('pwa-installed', hide);
+
+      if (deferredPrompt) refreshPrompt();
+      iosFallback();
+    })();
   </script>
 
   <script>
